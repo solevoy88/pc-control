@@ -5,13 +5,13 @@
 ScreenWindow::ScreenWindow(HINSTANCE hInst)
     : hInstance(hInst), hWnd(NULL), hBmp(NULL)
 {
-    width = 800;   // размер окна (не full-screen, чтобы можно было работать с ним)
+    width = 800;  
     height = 600;
 }
 
 void ScreenWindow::Run()
 {
-    // Регистрируем класс окна
+
     WNDCLASSA wc = {};
     wc.lpfnWndProc = WndProc;
     wc.hInstance = hInstance;
@@ -28,7 +28,7 @@ void ScreenWindow::Run()
         "ScreenClass",
         "Screen Window",
         WS_OVERLAPPEDWINDOW | WS_VISIBLE,
-        100, 100, width, height, // окно 800x600, чтобы его можно было использовать
+        100, 100, width, height, 
         NULL, NULL, hInstance, this
     );
 
@@ -40,10 +40,9 @@ void ScreenWindow::Run()
     ShowWindow(hWnd, SW_SHOW);
     UpdateWindow(hWnd);
 
-    // Таймер для обновления (~60 FPS)
     SetTimer(hWnd, 1, 16, NULL);
 
-    // Цикл сообщений
+
     MSG msg;
     while (GetMessage(&msg, NULL, 0, 0)) {
         TranslateMessage(&msg);
@@ -59,7 +58,7 @@ LRESULT CALLBACK ScreenWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARA
     {
         self = (ScreenWindow*)((CREATESTRUCT*)lParam)->lpCreateParams;
         SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)self);
-        return TRUE; // важно вернуть TRUE
+        return TRUE;
     }
 
     self = (ScreenWindow*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
@@ -76,7 +75,7 @@ LRESULT CALLBACK ScreenWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARA
             PAINTSTRUCT ps;
             HDC hdc = BeginPaint(hWnd, &ps);
 
-            HDC screenDC = GetDC(NULL);              // DC всего экрана
+            HDC screenDC = GetDC(NULL);              
             HDC memDC = CreateCompatibleDC(screenDC); 
 
             if (!self->hBmp)
@@ -84,10 +83,10 @@ LRESULT CALLBACK ScreenWindow::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARA
 
             SelectObject(memDC, self->hBmp);
 
-            // Копируем экран в bitmap, но только область окна
+   
             BitBlt(memDC, 0, 0, self->width, self->height, screenDC, 0, 0, SRCCOPY);
 
-            // Рисуем bitmap в окно
+
             BitBlt(hdc, 0, 0, self->width, self->height, memDC, 0, 0, SRCCOPY);
 
             DeleteDC(memDC);
